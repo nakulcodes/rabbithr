@@ -1,0 +1,46 @@
+{
+  "name": "@template/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "main": "./dist/index.cjs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "format": "prettier . -w",
+    "lint": "eslint . --cache --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --cache --report-unused-disable-directives --max-warnings 0 --fix"
+  },
+  "dependencies": {
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "^4.4.1",
+    "eslint": "^9.22.0",
+    "@eslint/js": "^9.18.0",
+    "typescript-eslint": "^8.28.0",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "yarn@1.22.22"
+}

@@ -1,0 +1,12 @@
+export { BaseRepository } from './base.repository';
+export { UserRepository } from './user.repository';
+export { RoleRepository } from './role.repository';
+export { SessionRepository } from './session.repository';
+export { QueueRepository } from './queue.repository';
+export { PatientRepository } from './patient.repository';
+export { ServiceRepository } from './service.repository';
+export { TemplateRepository } from './template.repository';
+export { VisitRepository } from './visit.repository';
+export { RecordRepository } from './record.repository';
+export { BillRepository } from './billing.repository';
+export { InventoryRepository } from './inventory.repository';
