@@ -20,3 +20,23 @@ export class LoginDto {
   @IsNotEmpty()
   password!: string;
 }
+
+export class RefreshTokenDto {
+  @ApiProperty({
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+    description: 'JWT refresh token',
+  })
+  @IsString()
+  @IsNotEmpty()
+  refreshToken!: string;
+}
+
+export class LogoutDto {
+  @ApiProperty({
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+    description: 'JWT refresh token to invalidate',
+  })
+  @IsString()
+  @IsNotEmpty()
+  refreshToken!: string;
+}

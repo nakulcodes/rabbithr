@@ -6,15 +6,6 @@ export interface CurrentUser {
   email: string;
   firstName: string;
   lastName: string;
-  userType: string;
-  isSuperAdmin: boolean;
-  roleId: string | null;
-  role: {
-    id: string | undefined;
-    name: string | undefined;
-    permissions: string[];
-  };
-  permissions: PermissionString[];
 }
 
 export const GetCurrentUser = createParamDecorator(

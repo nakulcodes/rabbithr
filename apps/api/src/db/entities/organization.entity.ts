@@ -1,11 +1,7 @@
 import { Entity, Column, OneToMany, OneToOne, Index } from 'typeorm';
 import BaseEntity from './base.entity';
 import { User } from './user.entity';
-
-export enum OrganizationStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
+import { OrganizationStatus, OrganizationType, Timezone } from '@src/common/constants/enum';
 
 @Entity('organizations')
 @Index(['domain'], { unique: true })
@@ -19,13 +15,12 @@ export class Organization extends BaseEntity {
   name: string;
 
   @Column({
-    name: 'personal_workspace',
-    type: 'boolean',
-    default: false,
-    select: false,
+    type: 'varchar',
+    length: 200,
     nullable: false,
+    unique: true,
   })
-  personalWorkspace: boolean;
+  type: OrganizationType;
 
   @Column({
     type: 'varchar',
@@ -58,33 +53,10 @@ export class Organization extends BaseEntity {
 
   @Column({
     type: 'varchar',
-    length: 100,
-    nullable: true,
-  })
-  industry?: string;
-
-  @Column({
-    type: 'varchar',
-    length: 50,
-    name: 'company_size',
-    nullable: true,
-    comment: 'startup, small, medium, large, enterprise',
-  })
-  companySize?: string;
-
-  @Column({
-    type: 'varchar',
-    length: 200,
-    nullable: true,
-  })
-  location?: string;
-
-  @Column({
-    type: 'varchar',
     length: 50,
     default: 'IST',
   })
-  timezone: string;
+  timezone: Timezone;
 
   @Column({
     type: 'enum',
@@ -93,7 +65,6 @@ export class Organization extends BaseEntity {
   })
   status: OrganizationStatus;
 
-  // Relationships
   @OneToMany(() => User, (user) => user.organization, {
     cascade: false,
   })

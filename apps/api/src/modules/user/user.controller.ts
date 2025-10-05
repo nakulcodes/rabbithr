@@ -33,6 +33,7 @@ import {
   ErrorResponseDto,
   ApiResponseDto,
   PaginatedResponseDto,
+  AtsRoutes,
 } from '@template/shared';
 import { UserQueryDto } from '@template/shared';
 import { handleNormalResponse, handlePaginatedResponse } from '@src/common/helpers/response.helper';
@@ -43,89 +44,12 @@ import { GetCurrentUser, CurrentUser } from '@src/common/decorators/current-user
 
 @ApiTags('User Management')
 @ApiCookieAuth('auth-token')
-@Controller('users')
-@UseGuards(JwtAuthGuard, RbacGuard)
+@Controller()
+@UseGuards(JwtAuthGuard)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
-  @RequirePermissions(['users:create'])
-  @ApiOperation({
-    summary: 'Create new user',
-    description: 'Create a new user account. Requires user:create permission.',
-  })
-  @ApiBody({
-    type: CreateUserDto,
-    description: 'User creation data',
-    examples: {
-      doctor: {
-        summary: 'Doctor User',
-        description: 'Create a doctor user',
-        value: {
-          email: 'dr.smith@example.com',
-          password: 'SecurePassword123!',
-          firstName: 'John',
-          lastName: 'Smith',
-          userType: 'doctor',
-          roleId: 'e4a3d8f4-7b2e-4f9a-8c1d-2e3f4g5h6i9l',
-          departmentId: 'd4a3d8f4-7b2e-4f9a-8c1d-2e3f4g5h6i8k',
-        },
-      },
-      receptionist: {
-        summary: 'Receptionist User',
-        description: 'Create a receptionist user',
-        value: {
-          email: 'reception@example.com',
-          password: 'SecurePassword123!',
-          firstName: 'Sarah',
-          lastName: 'Johnson',
-          userType: 'receptionist',
-          roleId: 'f4a3d8f4-7b2e-4f9a-8c1d-2e3f4g5h6i0m',
-        },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 201,
-    description: 'User created successfully',
-    type: ApiResponseDto<UserResponseDto>,
-  })
-  @ApiBadRequestResponse({
-    description: 'Invalid request body or validation error',
-    type: ErrorResponseDto,
-    example: {
-      statusCode: 400,
-      message: [
-        'email must be a valid email',
-        'password must be longer than or equal to 6 characters',
-      ],
-      error: 'Bad Request',
-      timestamp: '2024-01-15T10:30:00.000Z',
-      path: '/api/v1/users',
-    },
-  })
-  @ApiConflictResponse({
-    description: 'User with email already exists',
-    type: ErrorResponseDto,
-    example: {
-      statusCode: 409,
-      message: 'User with this email already exists',
-      error: 'Conflict',
-      timestamp: '2024-01-15T10:30:00.000Z',
-      path: '/api/v1/users',
-    },
-  })
-  @ApiForbiddenResponse({
-    description: 'Insufficient permissions',
-    type: ErrorResponseDto,
-    example: {
-      statusCode: 403,
-      message: 'Requires one of the following permissions: user:create',
-      error: 'Forbidden',
-      timestamp: '2024-01-15T10:30:00.000Z',
-      path: '/api/v1/users',
-    },
-  })
+  @Post(AtsRoutes.user.v1.create)
   async create(@Body() createUserDto: CreateUserDto, @Req() req: Request) {
     const user = await this.userService.create(createUserDto);
     return handleNormalResponse(user, 'User created successfully', 201, req.path);

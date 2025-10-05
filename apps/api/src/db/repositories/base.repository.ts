@@ -10,6 +10,7 @@ import BaseEntity from '../entities/base.entity';
 export abstract class BaseRepository<T extends BaseEntity> {
   constructor(protected readonly repository: Repository<T>) {}
 
+  
   async findAll(options?: FindManyOptions<T>): Promise<T[]> {
     return this.repository.find(options);
   }

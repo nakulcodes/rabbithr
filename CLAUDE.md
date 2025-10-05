@@ -64,7 +64,7 @@ yarn start           # Run production build
 ### Backend (apps/api)
 - **Framework**: NestJS with modular architecture
 - **Database**: PostgreSQL with TypeORM (synchronize: true for development)
-- **Authentication**: JWT-based auth with @nestjs/jwt
+- **Authentication**: JWT-based auth with @nestjs/jwt and Google OAuth with @nestjs/passport
 - **API Documentation**: Swagger/OpenAPI via @nestjs/swagger
 - **Configuration**: Environment-based config with @nestjs/config
 - **Validation**: class-validator and class-transformer
@@ -72,14 +72,39 @@ yarn start           # Run production build
 - **Testing**: Jest with supertest for e2e tests
 
 Key directories:
-- `src/modules/`: Feature modules
-- `src/common/`: Shared utilities, guards, interceptors
-- `src/config/`: Configuration modules
-- `src/db/`: Complete database module with entities, repositories, migrations, and seeds
-  - `src/db/entities/`: TypeORM entities extending BaseEntity
-  - `src/db/repositories/`: Custom repositories extending BaseRepository
-  - `src/db/migrations/`: Database migration files
-  - `src/db/seeds/`: Database seeding scripts
+- `src/modules/`: Feature modules (auth, health, patient, queue, role, service, user, visit)
+  - `auth/`: Authentication with JWT/Google OAuth strategies and DTOs
+  - `health/`: Health check endpoints
+  - `patient/`: Patient management functionality
+  - `queue/`: Queue management system
+  - `role/`: Role-based access control
+  - `service/`: Service management
+  - `user/`: User management
+  - `visit/`: Visit tracking and management
+- `src/common/`: Shared utilities and cross-cutting concerns
+  - `constants/`: Application constants
+  - `decorators/`: Custom decorators
+  - `dto/`: Common data transfer objects
+  - `filters/`: Exception filters
+  - `guards/`: Authentication and authorization guards
+  - `helpers/`: Utility helper functions
+  - `interceptors/`: Request/response interceptors
+  - `logger/`: Logging configuration
+  - `rbac/`: Role-based access control utilities
+  - `types/`: Common type definitions
+- `src/config/`: Configuration modules and validation
+  - `configuration.module.ts`: Configuration module setup
+  - `configuration.ts`: Environment configuration schema
+  - `env.validation.ts`: Environment variable validation
+- `src/db/`: Complete database layer with full entity management
+  - `entities/`: TypeORM entities (13 entities: base, billing, inventory, patient, queue, record, referral-tracking, role, service, session, template, user, visit)
+  - `repositories/`: Custom repositories extending BaseRepository (13 repositories matching entities)
+  - `migrations/`: Database migration files
+  - `seeds/`: Database seeding scripts
+  - `scripts/`: Database utility scripts (migrate, seed)
+  - `config/`: TypeORM configuration
+  - `database.module.ts`: Database module configuration
+- `src/types/`: Application-wide type definitions
 
 ### Frontend (apps/web)
 - **Framework**: Next.js 15 with App Router

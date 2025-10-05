@@ -2,25 +2,26 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, VerifyCallback, Profile } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
-
+import { GoogleAuthService } from '../services/google-auth.service';
+import { GoogleProfile } from '@template/shared';
+import { GoogleConfig } from '@src/config/configuration';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(
     private readonly configService: ConfigService,
+    private readonly googleAuthService: GoogleAuthService,
   ) {
-    const clientID = configService.get('app.google.clientID', { infer: true });
-    const clientSecret = configService.get('app.google.clientSecret');
-    const callbackURL = configService.get('app.google.callbackURL');
+    const googleConfig = configService.get<GoogleConfig>('google')!;
 
-    if (!clientID || !clientSecret) {
+    if (!googleConfig.clientID || !googleConfig.clientSecret) {
       throw new Error('Google OAuth configuration is missing. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.');
     }
 
     super({
-      clientID,
-      clientSecret,
-      callbackURL,
+      clientID: googleConfig.clientID,
+      clientSecret: googleConfig.clientSecret,
+      callbackURL: googleConfig.callbackURL,
       scope: ['email', 'profile'],
       passReqToCallback: true, // Pass request object to validate method
     });
@@ -28,26 +29,14 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
   async validate(
     request: any,
+    accessToken: string,
+    refreshToken: string,
     profile: Profile,
     done: VerifyCallback,
   ): Promise<void> {
     try {
-      // Extract organization ID from state parameter if provided
-      const state = request.query.state;
-      let organizationId: string | undefined;
-
-      if (state) {
-        try {
-          const stateData = JSON.parse(Buffer.from(state, 'base64').toString());
-          organizationId = stateData.organizationId;
-        } catch (error) {
-          // Invalid state parameter, continue without organization ID
-          // Organization will be determined by email domain
-        }
-      }
-
       // Convert Passport profile to our GoogleProfile interface
-      const googleProfile = {
+      const googleProfile: GoogleProfile = {
         id: profile.id,
         emails: profile.emails || [],
         name: {
@@ -57,9 +46,23 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         photos: profile.photos || [],
       };
 
+      // Extract request info for session tracking
+      const ipAddress = request.ip;
+      const userAgent = request.headers['user-agent'];
+      const deviceInfo = JSON.stringify({
+        userAgent: userAgent || '',
+        ip: ipAddress || '',
+        acceptLanguage: request.headers['accept-language'] || '',
+      });
+
       // Handle Google OAuth callback through our service
-      // const result = await this.googleAuthService.handleGoogleCallback(googleProfile);
-      const result = googleProfile;
+      const result = await this.googleAuthService.handleGoogleCallback(
+        googleProfile,
+        ipAddress,
+        userAgent,
+        deviceInfo,
+      );
+
       // Return result to be used by the controller
       done(null, result);
     } catch (error) {

@@ -16,46 +16,36 @@ export class UserService {
     private readonly roleRepository: RoleRepository,
   ) {}
 
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto, organizationId: string) {
     const { email, password, roleId, ...rest } = createUserDto;
 
     // 1️⃣ Check if user already exists (including soft-deleted users)
-    const existingUser = await this.userRepository.findByEmail(email);
+    const existingUser = await this.userRepository.findByEmailAndOrganizationId(email, organizationId);
     if (existingUser) {
       if (existingUser.deletedAt) {
-        // 2️⃣ Reactivate the soft-deleted user instead of creating a new one
         existingUser.deletedAt = null;
-        existingUser.isActive = true;
-        existingUser.roleId = roleId;
         existingUser.firstName = rest.firstName;
         existingUser.lastName = rest.lastName;
-        existingUser.userType = rest.userType;
         existingUser.password = await bcrypt.hash(password, 10);
+        existingUser.organizationId = organizationId;
 
         const reactivatedUser = await this.userRepository.saveEntity(existingUser);
         const { password: _password, ...userWithoutPassword } = reactivatedUser;
         return userWithoutPassword;
       }
-
-      // 3️⃣ If user exists and is active → throw error
       throw new ConflictException('User with this email already exists');
     }
 
-    // 4️⃣ Validate role exists
-    const role = await this.roleRepository.findById(roleId);
-    if (!role) {
-      throw new NotFoundException('Role not found');
-    }
 
     // 5️⃣ Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // 6️⃣ Create a brand new user using repository helper
-    const user = await this.userRepository.createEntity({
+    const user = await this.userRepository.createAndSaveUserWithOrganization({
       ...rest,
       email,
       password: hashedPassword,
-      roleId,
+      
       isSuperAdmin: false,
       isActive: true,
     });

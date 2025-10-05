@@ -16,7 +16,9 @@ export interface RedisConfig {
 
 export interface JwtConfig {
   secret: string;
-  expiresIn: string;
+  accessTokenExpiresIn: string;
+  refreshTokenSecret: string;
+  refreshTokenExpiresIn: string;
 }
 
 export interface AppConfig {
@@ -76,6 +78,8 @@ export default (): Configuration => ({
   },
   jwt: {
     secret: process.env.JWT_SECRET!,
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    accessTokenExpiresIn: process.env.JWT_ACCESS_TOKEN_EXPIRES_IN || '15m',
+    refreshTokenSecret: process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET!,
+    refreshTokenExpiresIn: process.env.JWT_REFRESH_TOKEN_EXPIRES_IN || '7d',
   },
 });

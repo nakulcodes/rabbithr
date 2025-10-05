@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsNotEmpty, IsEnum, IsUUID, MinLength } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, IsEnum, MinLength } from 'class-validator';
 import { UserType } from '../../enums/user.enum';
 
 export class CreateUserDto {
@@ -23,7 +23,4 @@ export class CreateUserDto {
   @IsNotEmpty()
   userType!: UserType;
 
-  @IsUUID()
-  @IsNotEmpty()
-  roleId!: string;
 }

@@ -17,10 +17,8 @@ export class SessionRepository extends BaseRepository<Session> {
     return this.sessionRepository.findOne({
       where: { token, isActive: true },
       relations: {
-        user: {
-          role: true,
-        },
-      },
+        user: true,
+      }
     });
   }
 

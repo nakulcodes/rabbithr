@@ -23,6 +23,9 @@ export {
 export { delay } from './utils/delay';
 export { hasErrorMessage } from './utils/hasErrorMessage';
 
+// routes
+export * from './routes';
+
 // enums
 export * from './enums';
 
@@ -48,3 +51,6 @@ export * from './modules/common';
 
 // RBAC exports
 export * from './rbac';
+
+export * from './utils/device-info';
+export * from './utils/email-handler';

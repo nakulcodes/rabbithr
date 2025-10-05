@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
-import { UserType } from '../../common/constants/user-types.enum';
 import { BaseRepository } from './base.repository';
 
 export interface UserFilters {
@@ -10,7 +9,7 @@ export interface UserFilters {
   limit: number;
   search?: string | undefined;
   isActive?: boolean | undefined;
-  userType?: UserType | undefined;
+  userType?: undefined;
   role?: string | undefined;
 }
 
@@ -29,47 +28,74 @@ export class UserRepository extends BaseRepository<User> {
     return this.userRepository.save(newUser);
   }
 
+  async createAndSaveUserWithOrganization(data: Partial<User>, organizationId: string): Promise<User> {
+    const newUser = this.userRepository.create({ ...data, organizationId });
+    return this.userRepository.save(newUser);
+  }
+
   // ✅ Added: Save an existing user (used for reactivation)
   async saveEntity(user: User): Promise<User> {
     return this.userRepository.save(user);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+
+  async findUserForAuthGuard(id: string, organizationId: string): Promise<User | null> {
     return this.userRepository.findOne({
-      where: { email },
-      relations: { role: true },
-      withDeleted: true, // 🔥 include soft-deleted users
+      where: { id, organizationId },
+      cache: {
+        id: `user-${id}`,
+        milliseconds: 60 * 60 * 24, // 24 hours
+      },
+    });
+  }
+
+  async findByEmailAndOrganizationId(email: string, organizationId: string): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: { email, organizationId },
+      withDeleted: true, 
     });
   }
 
   async findByEmailWithRole(email: string): Promise<User | null> {
     return this.userRepository.findOne({
       where: { email },
-      relations: { role: true },
     });
   }
 
-  async findActiveUsers(): Promise<User[]> {
-    return this.userRepository.find({
-      where: { isActive: true },
-      relations: { role: true },
-    });
-  }
+  // async findActiveUsers(): Promise<User[]> {
+  //   return this.userRepository.find({
+  //     where: { isActive: true },
+  //     relations: { organization: true },
+  //   });
+  // }
 
-  async findAndCountActiveUsers(skip: number, take: number): Promise<[User[], number]> {
-    return this.userRepository.findAndCount({
-      where: { isActive: true },
-      relations: { role: true },
-      skip,
-      take,
-      order: { createdAt: 'DESC' },
+  // async findAndCountActiveUsers(skip: number, take: number): Promise<[User[], number]> {
+  //   return this.userRepository.findAndCount({
+  //     where: { isActive: true },
+  //     relations: { organization: true },
+  //     skip,
+  //     take,
+  //     order: { createdAt: 'DESC' },
+  //   });
+  // }
+
+  async findById(id: string, options: FindOneOptions<User> = {}): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: { id },
+      ...options,
     });
   }
 
   async findByIdWithRelations(id: string): Promise<User | null> {
     return this.userRepository.findOne({
       where: { id },
-      relations: { role: true },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        status: true,
+      },
     });
   }
 
@@ -79,25 +105,25 @@ export class UserRepository extends BaseRepository<User> {
     });
   }
 
-  async deactivateUser(id: string): Promise<void> {
-    await this.userRepository.update(id, {
-      isActive: false,
-    });
-  }
+  // async deactivateUser(id: string): Promise<void> {
+  //   await this.userRepository.update(id, {
+  //     isActive: false,
+  //   });
+  // }
 
-  async findSuperAdmins(): Promise<User[]> {
-    return this.userRepository.find({
-      where: { isSuperAdmin: true },
-      relations: { role: true },
-    });
-  }
+  // async findSuperAdmins(): Promise<User[]> {
+  //   return this.userRepository.find({
+  //     // where: { isSuperAdmin: true },
+  //     relations: { organization: true },
+  //   });
+  // }
 
   async findUsersWithFilters(filters: UserFilters): Promise<[User[], number]> {
     const { skip, limit, search, isActive, userType, role } = filters;
 
     const queryBuilder = this.userRepository
       .createQueryBuilder('user')
-      .leftJoinAndSelect('user.role', 'role');
+      .leftJoinAndSelect('user.organization', 'organization');
 
     if (search) {
       queryBuilder.andWhere(
@@ -114,12 +140,19 @@ export class UserRepository extends BaseRepository<User> {
       queryBuilder.andWhere('user.userType = :userType', { userType });
     }
 
-    if (role) {
-      queryBuilder.andWhere('role.name ILIKE :role', { role: `%${role}%` });
-    }
+    // if (role) {
+    //   // queryBuilder.andWhere('organization.name ILIKE :organization', { organization: `%${organization}%` });
+    // }
 
     queryBuilder.orderBy('user.createdAt', 'DESC').skip(skip).take(limit);
 
     return queryBuilder.getManyAndCount();
+  }
+
+  async findByIdAndOrganizationId(id: string, organizationId: string, options: FindOneOptions<User> = {}): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: { id, organizationId },
+      ...options,
+    });
   }
 }
