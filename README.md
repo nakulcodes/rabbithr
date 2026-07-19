@@ -2,6 +2,9 @@
 
 A production-ready monorepo template featuring NestJS backend and Next.js frontend with comprehensive DevOps setup.
 
+Other products :
+
+NutriCRM : https://nutricrm.co
 ## 📋 Features
 
 ### 🔧 Development Tools
